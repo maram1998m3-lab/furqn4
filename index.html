@@ -1,0 +1,302 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بطاقات اختبار قياس الفترة المسائية - الأسبوع الرابع</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--maroon:#6B1A2A;--maroon-dark:#4A0F1C;--maroon-light:#8B2A3C;--gold:#C9A84C;--gold-light:#E8C97A;--border:rgba(107,26,42,0.13)}
+body{font-family:'Cairo',sans-serif;background:#FDF6EC;direction:rtl;min-height:100vh}
+.wrap{max-width:1400px;margin:0 auto}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;background:linear-gradient(135deg,var(--maroon-dark),var(--maroon),var(--maroon-light))}
+.org{font-family:'Amiri',serif;font-size:.95rem;color:var(--gold-light);line-height:1.3}
+.sub{font-size:.7rem;color:rgba(255,255,255,.7);margin-top:2px}
+.htitle{font-family:'Amiri',serif;font-size:1.5rem;color:#fff;text-align:center;flex:1;padding:0 12px}
+.tagline{font-size:.72rem;color:var(--gold-light);text-align:center;margin-top:3px}
+.goldbar{height:3px;background:linear-gradient(90deg,transparent,var(--gold),var(--gold-light),var(--gold),transparent)}
+.toolbar{background:var(--maroon-dark);display:flex;align-items:center;gap:8px;padding:8px 18px;flex-wrap:wrap;position:sticky;top:0;z-index:100;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.tlabel{color:var(--gold-light);font-size:.78rem;font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:5px 14px;border-radius:7px;border:1.5px solid var(--gold);background:transparent;color:var(--gold-light);font-family:'Cairo',sans-serif;font-size:.78rem;font-weight:600;cursor:pointer}
+.btn:hover{background:rgba(201,168,76,.12)}
+.btn.active{background:var(--gold);color:var(--maroon-dark)}
+.btn-clear{border-color:rgba(255,255,255,.25);color:rgba(255,255,255,.65);margin-right:auto}
+.btn-clear:hover{border-color:rgba(255,255,255,.5);color:#fff}
+.btn-save{border-color:#4CAF50;color:#80d880;display:none}
+.btn-save.visible{display:inline-flex}
+.saved-badge{color:var(--gold-light);font-size:.72rem;opacity:0;transition:opacity .4s}
+.saved-badge.show{opacity:1}
+main{padding:22px 16px 36px}
+.cgroup{margin-bottom:36px}
+.gtitle{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.gtitle h2{font-family:'Amiri',serif;font-size:1.25rem;color:var(--maroon)}
+.gline{flex:1;height:1.5px;background:linear-gradient(90deg,var(--maroon),transparent);opacity:.3}
+.gbadge{background:var(--maroon);color:#fff;font-size:.72rem;padding:2px 10px;border-radius:20px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;align-items:start}
+.card{background:#fff;border:1.5px solid var(--border);border-radius:11px;overflow:hidden;box-shadow:0 3px 14px rgba(107,26,42,.08);position:relative;user-select:none}
+.card.selected{background:#7E1F30;border-color:var(--maroon);box-shadow:0 5px 22px rgba(107,26,42,.3)}
+.cnum{background:var(--maroon);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:8px 12px;cursor:pointer;transition:background .15s}
+.cnum:hover{background:var(--maroon-light)}
+.cnum .num{font-family:'Amiri',serif;font-size:1.1rem;font-weight:700;color:var(--gold-light)}
+.cnum .nlabel{font-size:.65rem;opacity:.75}
+.cbody{padding:0 11px;flex-direction:column;display:none}
+.card.open .cbody{display:flex;padding-bottom:9px}
+.sentry{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);gap:8px}
+.sentry:last-child{border-bottom:none}
+.sname{font-family:'Amiri',serif;font-size:.93rem;color:#2A1008;flex:1;font-weight:700}
+.sver{font-size:.72rem;color:var(--maroon);font-weight:700;background:rgba(107,26,42,.07);padding:2px 7px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.card.selected .sname{color:#fff}
+.card.selected .sver{color:var(--gold-light);background:rgba(255,255,255,.1)}
+.card.selected .sentry{border-bottom-color:rgba(255,255,255,.1)}
+.chk{position:absolute;top:7px;left:9px;width:17px;height:17px;background:var(--gold);border-radius:50%;display:none;align-items:center;justify-content:center;font-size:.6rem;color:var(--maroon-dark);font-weight:900;pointer-events:none}
+.card.selected .chk{display:flex}
+.ebadge{position:absolute;top:6px;left:7px;background:var(--gold);color:var(--maroon-dark);font-size:.6rem;padding:2px 6px;border-radius:8px;font-weight:700;display:none;pointer-events:none}
+.card.edit-mode .ebadge{display:block}
+.card.edit-mode .cbody{display:flex}
+[contenteditable="true"]{outline:none;border-bottom:1.5px dashed var(--gold)!important;background:rgba(201,168,76,.08)!important;cursor:text;padding:1px 3px!important}
+footer{background:var(--maroon-dark);color:rgba(255,255,255,.5);text-align:center;padding:12px;font-size:.72rem}
+footer span{color:var(--gold-light)}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.card{animation:fi .3s ease both}
+@media(max-width:600px){.hdr{flex-direction:column;gap:8px;text-align:center}.grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hdr">
+  <div>
+    <div class="org">جمعية فرقان لتحفيظ القرآن بالطائف</div>
+    <div class="sub">المركز الوطني لتنمية القطاع غير الربحي &nbsp;•&nbsp; ترخيص ٣١٥٨</div>
+  </div>
+  <div>
+    <div class="htitle">بطاقات اختبار قياس الفترة المسائية</div>
+    <div class="tagline">الأسبوع الرابع &nbsp;•&nbsp; إدارة التعليم النسائي &nbsp;•&nbsp; مكتب إشراف الداخل</div>
+  </div>
+  <img src="https://pbs.twimg.com/profile_images/1573906872956063745/3LnHPkhq_400x400.png" alt="شعار فرقان" style="height:72px;width:72px;object-fit:contain;flex-shrink:0;border-radius:50%;border:3px solid #C9A84C;outline:2px solid rgba(201,168,76,0.4);outline-offset:3px;">
+</div>
+<div class="goldbar"></div>
+<div class="toolbar">
+  <span class="tlabel">⚙️ أدوات:</span>
+  <button class="btn" id="editBtn" onclick="toggleEdit()">تعديل البطاقات</button>
+  <button class="btn btn-save" id="saveBtn" onclick="saveEdits()">حفظ التعديلات</button>
+  <button class="btn btn-clear" onclick="clearAll()">مسح التحديد</button>
+  <span class="saved-badge" id="savedBadge">✓ تم الحفظ</span>
+</div>
+<main id="mc"></main>
+<footer><span>رؤيتنا إتقان القرآن الكريم وتعظيم أثره</span> &nbsp;•&nbsp; جميع الحقوق محفوظة لجمعية فرقان</footer>
+</div>
+ 
+<script>
+const STORAGE_KEY = 'furqan_masaai_w4_selected';
+const OPEN_KEY    = 'furqan_masaai_w4_open';
+ 
+const data=[
+ 
+{title:"بطاقة اختبار قياس الفترة المسائية ١",rows:[
+[{s:"سورة البقرة",v:"٤٩-٥٤"},{s:"سورة الرعد",v:"١-٤"},{s:"سورة غافر",v:"٤٥-٥٠"}],
+[{s:"سورة النساء",v:"١٠٧-١١٢"},{s:"سورة الشعراء",v:"٤١-٥٣"},{s:"سورة غافر",v:"٣٤-٣٨"}],
+[{s:"سورة الأعراف",v:"١٦٠-١٦٢"},{s:"سورة النحل",v:"٢٤-٣٨"},{s:"سورة الحديد",v:"٩-١٢"}],
+[{s:"سورة البقرة",v:"٨٤-٨٦"},{s:"سورة هود",v:"١٠٦-١١٢"},{s:"سورة يس",v:"١٥-٢٤"}],
+[{s:"سورة الأعراف",v:"١٩-٢٤"},{s:"سورة المؤمنون",v:"١٠١-١١١"},{s:"سورة الواقعة",v:"٩-٢٧"}],
+[{s:"سورة الأنعام",v:"١١٢-١١٦"},{s:"سورة الأنبياء",v:"٦٢-٧١"},{s:"سورة الزخرف",v:"٢٦-٣٢"}],
+[{s:"سورة آل عمران",v:"١٨-٢٢"},{s:"سورة الإسراء",v:"٣٧-٤٥"},{s:"سورة القمر",v:"٤١-٥٥"}],
+[{s:"سورة البقرة",v:"١١٤-١١٨"},{s:"سورة التوبة",v:"٥٠-٥٧"},{s:"سورة فاطر",v:"٣١-٣٧"}],
+[{s:"سورة آل عمران",v:"٥٥-٦١"},{s:"سورة هود",v:"٦-١٠"},{s:"سورة الزخرف",v:"٤٨-٥٦"}],
+[{s:"سورة الأنفال",v:"٣١-٣٥"},{s:"سورة طه",v:"١٥-٣٢"},{s:"سورة الصافات",v:"١٢٣-١٤٢"}],
+[{s:"سورة المائدة",v:"٩٤-٩٦"},{s:"سورة الإسراء",v:"٢٩-٣٦"},{s:"سورة ق",v:"٩-١٨"}],
+[{s:"سورة آل عمران",v:"١-٧"},{s:"سورة هود",v:"٨٦-٩١"},{s:"سورة الفتح",v:"١٠-١٣"}],
+[{s:"سورة المائدة",v:"٣-٤"},{s:"سورة يوسف",v:"١٠٥-١١٠"},{s:"سورة الحجرات",v:"٦-٩"}],
+[{s:"سورة النساء",v:"١٥-١٨"},{s:"سورة النحل",v:"٤٣-٥٠"},{s:"سورة الصافات",v:"١٦١-١٧٨"}],
+[{s:"سورة البقرة",v:"٢٥٨-٢٥٩"},{s:"سورة مريم",v:"٧٧-٩٠"},{s:"سورة محمد",v:"٣٣-٣٨"}],
+[{s:"سورة النساء",v:"٥٨-٦١"},{s:"سورة الكهف",v:"١٧-١٩"},{s:"سورة الأحزاب",v:"٥٦-٦٠"}],
+[{s:"سورة البقرة",v:"٢٨٢ (عشر سطور)"},{s:"سورة يونس",v:"٨٧-٩٢"},{s:"سورة الأحزاب",v:"٤١-٤٨"}],
+[{s:"سورة التوبة",v:"٦٠-٦٣"},{s:"سورة يوسف",v:"٥٠-٥٥"},{s:"سورة الروم",v:"٣٣-٣٩"}],
+[{s:"سورة المائدة",v:"٥١-٥٤"},{s:"سورة يوسف",v:"٤٣-٤٩"},{s:"سورة الأحزاب",v:"٣٦-٣٨"}],
+[{s:"سورة الأنعام",v:"٩٧-١٠١"},{s:"سورة الكهف",v:"٥٢-٥٧"},{s:"سورة الروم",v:"١٩-٢٤"}]
+]},
+ 
+{title:"بطاقة اختبار قياس الفترة المسائية ٢",rows:[
+[{s:"سورة النساء",v:"١٠٢-١٠٣"},{s:"سورة النحل",v:"٧٥-٧٨"},{s:"سورة الأحزاب",v:"٣٠-٣٣"}],
+[{s:"سورة المائدة",v:"٦٤-٦٦"},{s:"سورة النمل",v:"١٨-٢٣"},{s:"سورة الزمر",v:"٢١-٢٥"}],
+[{s:"سورة التوبة",v:"٥-٨"},{s:"سورة القصص",v:"٤٤-٤٨"},{s:"سورة ص",v:"٢١-٢٥"}],
+[{s:"سورة الأنعام",v:"١٥٨-١٦٣"},{s:"سورة مريم",v:"٥-١١"},{s:"سورة نوح",v:"٢١-٢٨"}],
+[{s:"سورة البقرة",v:"١٧-٢٢"},{s:"سورة النحل",v:"٧٩-٨٣"},{s:"سورة غافر",v:"٢٦-٢٩"}],
+[{s:"سورة الأعراف",v:"٩١-٩٦"},{s:"سورة طه",v:"١٣٠-١٣٥"},{s:"سورة الصافات",v:"١-١٤"}],
+[{s:"سورة آل عمران",v:"١١٠-١١٥"},{s:"سورة الشعراء",v:"١٤١-١٥٧"},{s:"سورة الجن",v:"١٤-٢٢"}],
+[{s:"سورة التوبة",v:"٣٢-٣٥"},{s:"سورة النمل",v:"١٢-١٧"},{s:"سورة سبأ",v:"١٠-١٤"}],
+[{s:"سورة البقرة",v:"٢٧٢-٢٧٤"},{s:"سورة الأنبياء",v:"١٥-٢٤"},{s:"سورة المزمل",v:"٩-١٩"}],
+[{s:"سورة الأعراف",v:"١٨٧-١٩٠"},{s:"سورة الحج",v:"٥١-٥٥"},{s:"سورة الطلاق",v:"٦-٩"}],
+[{s:"سورة الأنعام",v:"٢٥-٣٠"},{s:"سورة القصص",v:"٢٩-٣٢"},{s:"سورة الأعلى",v:"١-١٩"}],
+[{s:"سورة النساء",v:"٣٦-٣٩"},{s:"سورة الحج",v:"٥٦-٦١"},{s:"سورة الأحزاب",v:"١٨-٢٠"}],
+[{s:"سورة المائدة",v:"١٩-٢٣"},{s:"سورة المؤمنون",v:"٤٢-٥١"},{s:"سورة يس",v:"٦٨-٧٦"}],
+[{s:"سورة الأنفال",v:"٥٣-٥٩"},{s:"سورة النمل",v:"٤٥-٥١"},{s:"سورة المجادلة",v:"٩-١٢"}],
+[{s:"سورة البقرة",v:"٩١-١٠١"},{s:"سورة النور",v:"٤٤-٥٠"},{s:"سورة ص",v:"١٢-٢١"}],
+[{s:"سورة الأعراف",v:"٨٠-٨٥"},{s:"سورة القصص",v:"١٥-١٩"},{s:"سورة الحشر",v:"١-٥"}],
+[{s:"سورة النساء",v:"آية ١٢"},{s:"سورة الفرقان",v:"٢١-٢٩"},{s:"سورة سبأ",v:"١٥-٢٠"}],
+[{s:"سورة الأنعام",v:"١٣٥-١٣٧"},{s:"سورة النور",v:"٣٩-٤٣"},{s:"سورة الإنسان",v:"١١-٢١"}],
+[{s:"سورة البقرة",v:"٦٠-٦١"},{s:"سورة المؤمنون",v:"٥١-٦٣"},{s:"سورة التحريم",v:"٨-١٠"}],
+[{s:"سورة التوبة",v:"٦٤-٦٨"},{s:"سورة الشعراء",v:"١٥٨-١٧٣"},{s:"سورة الممتحنة",v:"١-٣"}]
+]},
+ 
+{title:"بطاقة اختبار قياس الفترة المسائية ٣",rows:[
+[{s:"سورة البقرة",v:"٢٧٦-٢٨١"},{s:"سورة الإسراء",v:"٥٨-٦٢"},{s:"سورة فصلت",v:"٢٥-٢٩"}],
+[{s:"سورة الأنعام",v:"١٩-٢٤"},{s:"سورة طه",v:"٧٨-٨٦"},{s:"سورة الأحزاب",v:"٥٢-٥٣"}],
+[{s:"سورة النساء",v:"١٤١-١٤٤"},{s:"سورة الحج",v:"٣٤-٣٧"},{s:"سورة الأحزاب",v:"٥٠-٥١"}],
+[{s:"سورة الأعراف",v:"١٦٣-١٦٧"},{s:"سورة طه",v:"٦٥-٧٢"},{s:"سورة سبأ",v:"٢٦-٣١"}],
+[{s:"سورة آل عمران",v:"٢٨-٣٢"},{s:"سورة التوبة",v:"٩٧-١٠٠"},{s:"سورة لقمان",v:"٣١-٣٤"}],
+[{s:"سورة الأعراف",v:"١-٩"},{s:"سورة الإسراء",v:"٢٩-٣٦"},{s:"سورة القمر",v:"٤١-٥٥"}],
+[{s:"سورة النساء",v:"٧٧-٧٩"},{s:"سورة النحل",v:"١٥-٢٣"},{s:"سورة الأحزاب",v:"١-٥"}],
+[{s:"سورة البقرة",v:"٢٢٢-٢٢٧"},{s:"سورة إبراهيم",v:"٢٢-٢٦"},{s:"سورة الصف",v:"١-١٤"}],
+[{s:"سورة المائدة",v:"١٤-١٦"},{s:"سورة يوسف",v:"٣١-٣٦"},{s:"سورة الروم",v:"٩-١٥"}],
+[{s:"سورة البقرة",v:"١٦٤-١٦٦"},{s:"سورة الرعد",v:"٣٧-٤٢"},{s:"سورة الشورى",v:"٣٢-٤٠"}],
+[{s:"سورة النساء",v:"٣٦-٣٩"},{s:"سورة الكهف",v:"٣٠-٣٦"},{s:"سورة الزمر",v:"٩-١٥"}],
+[{s:"سورة الأعراف",v:"٨٦-٨٨"},{s:"سورة النحل",v:"٣٤-٣٨"},{s:"سورة الشورى",v:"٢٣-٢٧"}],
+[{s:"سورة النساء",v:"١٢٤-١٢٧"},{s:"سورة الإسراء",v:"٦٢-٦٧"},{s:"سورة ص",v:"٤١-٤٩"}],
+[{s:"سورة البقرة",v:"٢٣٢-٢٣٣"},{s:"سورة النحل",v:"١٠-١٤"},{s:"سورة المنافقون",v:"٧-١١"}],
+[{s:"سورة المائدة",v:"٢٧-٣١"},{s:"سورة التوبة",v:"٩٣-٩٦"},{s:"سورة التغابن",v:"١٤-١٨"}],
+[{s:"سورة النساء",v:"١٥٣-١٥٦"},{s:"سورة الحجر",v:"٢٣-٣٤"},{s:"سورة الصافات",v:"٦٧-٨٢"}],
+[{s:"سورة آل عمران",v:"١٨-٢٢"},{s:"سورة إبراهيم",v:"٣٤-٣٨"},{s:"سورة الجمعة",v:"١-٧"}],
+[{s:"سورة الأعراف",v:"٤٣-٤٦"},{s:"سورة إبراهيم",v:"١٦-٢١"},{s:"سورة الجاثية",v:"١-٩"}],
+[{s:"سورة البقرة",v:"٢٦٠-٢٦٣"},{s:"سورة الرعد",v:"٣١-٣٤"},{s:"سورة الطلاق",v:"٢-٥"}],
+[{s:"سورة آل عمران",v:"١٥٦-١٦٠"},{s:"سورة يوسف",v:"٢٣-٢٨"},{s:"سورة الدخان",v:"٣٠-٣٩"}]
+]},
+ 
+{title:"بطاقة اختبار قياس الفترة المسائية ٤",rows:[
+[{s:"سورة آل عمران",v:"١٢-١٥"},{s:"سورة النور",v:"٣٤-٣٨"},{s:"سورة فصلت",v:"٢١-٢٥"}],
+[{s:"سورة آل عمران",v:"٦٤-٦٨"},{s:"سورة التوبة",v:"١١٨-١١٩"},{s:"سورة فاطر",v:"٨-١١"}],
+[{s:"سورة الأنفال",v:"٥٣-٥٩"},{s:"سورة الشعراء",v:"١٩٢-٢٠٩"},{s:"سورة النجم",v:"٤٥-٦٢"}],
+[{s:"سورة الأنعام",v:"٩٧-١٠١"},{s:"سورة الحج",v:"٣-٥"},{s:"سورة فاطر",v:"١٦-٢٢"}],
+[{s:"سورة الأنعام",v:"٩١-٩٣"},{s:"سورة النور",v:"٣٢-٣٤"},{s:"سورة فصلت",v:"٤٧-٥١"}],
+[{s:"سورة المائدة",v:"٥٨-٦٣"},{s:"سورة الحج",v:"٨-١٤"},{s:"سورة الفتح",v:"٢٤-٢٦"}],
+[{s:"سورة الأعراف",v:"٢٠٠-٢٠٦"},{s:"سورة الكهف",v:"٧٨-٨٣"},{s:"سورة الصافات",v:"٥١-٦٦"}],
+[{s:"سورة المائدة",v:"٣-٤"},{s:"سورة الإسراء",v:"٨٩-٩٥"},{s:"سورة الأحقاف",v:"٢٩-٣٣"}],
+[{s:"سورة البقرة",v:"١٧-٢٢"},{s:"سورة التوبة",v:"١٢٢-١٢٦"},{s:"سورة الأحزاب",v:"٦-٨"}],
+[{s:"سورة التوبة",v:"١-٤"},{s:"سورة النمل",v:"٨٢-٨٨"},{s:"سورة سبأ",v:"٤٧-٥٤"}],
+[{s:"سورة التوبة",v:"٢٨-٣٠"},{s:"سورة الكهف",v:"١٧-١٩"},{s:"سورة ص",v:"٢٦-٢٩"}],
+[{s:"سورة النساء",v:"٦٢-٦٥"},{s:"سورة الإسراء",v:"١٠٥-١١١"},{s:"سورة الدخان",v:"١-١٤"}],
+[{s:"سورة الأنفال",v:"٧٠-٧٣"},{s:"سورة النحل",v:"١١٢-١١٦"},{s:"سورة فاطر",v:"١-٦"}],
+[{s:"سورة النساء",v:"٦٢-٦٥"},{s:"سورة النمل",v:"٧١-٨١"},{s:"سورة الصافات",v:"٦٨-٨٢"}],
+[{s:"سورة الأعراف",v:"١٦٠-١٦٢"},{s:"سورة يونس",v:"٧١-٧٥"},{s:"سورة الفتح",v:"٢٧-٢٩"}],
+[{s:"سورة البقرة",v:"١٧٠-١٧٤"},{s:"سورة القصص",v:"٢٨-٣٣"},{s:"سورة الصافات",v:"١١-٢٤"}],
+[{s:"سورة الأعراف",v:"١٩٤-١٩٩"},{s:"سورة الإسراء",v:"١-٦"},{s:"سورة الزخرف",v:"٥٧-٦٤"}],
+[{s:"سورة المائدة",v:"١٢-١٣"},{s:"سورة يونس",v:"٨٧-٩٢"},{s:"سورة سبأ",v:"٣-٧"}],
+[{s:"سورة الأنفال",v:"٢٤-٢٨"},{s:"سورة القصص",v:"٣٩-٤٣"},{s:"سورة يس",v:"٤٧-٥٥"}],
+[{s:"سورة البقرة",v:"٢٦٧-٢٧١"},{s:"سورة يونس",v:"٦-١١"},{s:"سورة الأحزاب",v:"١٣-١٧"}]
+]}
+];
+ 
+let editMode = false;
+let selected = {};
+let open = {};
+try {
+  const s = localStorage.getItem(STORAGE_KEY);
+  const o = localStorage.getItem(OPEN_KEY);
+  if(s) selected = JSON.parse(s);
+  if(o) open = JSON.parse(o);
+} catch(e){}
+ 
+function saveState(){
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(selected));
+    localStorage.setItem(OPEN_KEY, JSON.stringify(open));
+  } catch(e){}
+}
+ 
+function showSavedBadge(){
+  const b = document.getElementById('savedBadge');
+  b.classList.add('show');
+  setTimeout(()=>b.classList.remove('show'), 1800);
+}
+ 
+function toA(n){return n.toString().replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])}
+ 
+function render(){
+  const mc=document.getElementById('mc');mc.innerHTML='';
+  data.forEach((page,pi)=>{
+    const g=document.createElement('div');g.className='cgroup';
+    const gid='g'+pi;
+    g.innerHTML=`<div class="gtitle"><h2>${page.title}</h2><div class="gline"></div><div class="gbadge">${toA(page.rows.length)} صفًا</div></div><div class="grid" id="${gid}"></div>`;
+    mc.appendChild(g);
+    page.rows.forEach((row,ri)=>document.getElementById(gid).appendChild(buildCard(pi,ri,row)));
+  });
+}
+ 
+function buildCard(pi,ri,row){
+  const key=pi+'-'+ri;
+  const card=document.createElement('div');
+  card.className='card'+(selected[key]?' selected':'')+(open[key]?' open':'');
+  card.id='c-'+key;
+ 
+  const numDiv=document.createElement('div');
+  numDiv.className='cnum';
+  numDiv.innerHTML=`<span class="nlabel">الرقم</span><span class="num">${toA(ri+1)}</span>`;
+  numDiv.addEventListener('click',function(e){
+    e.stopPropagation();
+    if(editMode) return;
+    open[key]=!open[key];
+    card.classList.toggle('open',open[key]);
+    saveState();
+  });
+ 
+  const chk=document.createElement('span');chk.className='chk';chk.textContent='✓';
+  const eb=document.createElement('span');eb.className='ebadge';eb.textContent='تعديل';
+  const body=document.createElement('div');body.className='cbody';
+ 
+  row.forEach((item,idx)=>{
+    const en=document.createElement('div');en.className='sentry';
+    const sn=document.createElement('span');sn.className='sname';
+    sn.dataset.pi=pi;sn.dataset.ri=ri;sn.dataset.idx=idx;sn.textContent=item.s;
+    const sv=document.createElement('span');sv.className='sver';
+    sv.dataset.pi=pi;sv.dataset.ri=ri;sv.dataset.idx=idx;sv.textContent=item.v;
+    en.appendChild(sn);en.appendChild(sv);body.appendChild(en);
+  });
+ 
+  card.appendChild(numDiv);card.appendChild(chk);card.appendChild(eb);card.appendChild(body);
+ 
+  card.addEventListener('click',function(e){
+    if(editMode) return;
+    if(e.target===numDiv||numDiv.contains(e.target)) return;
+    selected[key]=!selected[key];
+    card.classList.toggle('selected',selected[key]);
+    saveState();
+    showSavedBadge();
+  });
+ 
+  return card;
+}
+ 
+function toggleEdit(){
+  editMode=!editMode;
+  document.getElementById('editBtn').classList.toggle('active',editMode);
+  document.getElementById('saveBtn').classList.toggle('visible',editMode);
+  document.querySelectorAll('.card').forEach(c=>{
+    c.classList.toggle('edit-mode',editMode);
+    c.querySelectorAll('.sname,.sver').forEach(el=>el.contentEditable=editMode?'true':'false');
+  });
+}
+ 
+function saveEdits(){
+  document.querySelectorAll('.sname').forEach(el=>data[el.dataset.pi].rows[el.dataset.ri][el.dataset.idx].s=el.innerText.trim());
+  document.querySelectorAll('.sver').forEach(el=>data[el.dataset.pi].rows[el.dataset.ri][el.dataset.idx].v=el.innerText.trim());
+  toggleEdit();
+}
+ 
+function clearAll(){
+  document.querySelectorAll('.card').forEach(c=>{
+    c.classList.remove('selected');
+    const k=c.id.replace('c-','');
+    selected[k]=false;
+  });
+  saveState();
+}
+ 
+render();
+</script>
+</body>
+</html>
+ 
+
+
+
